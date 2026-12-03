@@ -1,0 +1,101 @@
+model:
+  name: meridian_commerce
+  grain_isolation: joined
+tables:
+  - name: Fact_Orders
+    role: fact
+    primary_key: [order_id]
+  - name: Fact_Shipments
+    role: fact
+    primary_key: [shipment_id]
+  - name: Dim_Customer
+    role: dim
+    primary_key: [customer_id]
+  - name: Dim_Product
+    role: dim
+    primary_key: [product_sk]
+  - name: Dim_Rep
+    role: dim
+    primary_key: [rep_id]
+  - name: Bridge_Rep_Territory
+    role: bridge
+    primary_key: [bridge_id]
+relationships:
+  - name: orders_customer
+    from_table: Fact_Orders
+    from_col: customer_id
+    to_table: Dim_Customer
+    to_col: customer_id
+    cardinality: many_to_one
+    cross_filter_direction: single
+  - name: orders_product
+    from_table: Fact_Orders
+    from_col: product_id
+    to_table: Dim_Product
+    to_col: product_id
+    cardinality: many_to_one
+    cross_filter_direction: single
+  - name: orders_rep
+    from_table: Fact_Orders
+    from_col: rep_id
+    to_table: Dim_Rep
+    to_col: rep_id
+    cardinality: many_to_one
+    cross_filter_direction: single
+  - name: shipments_customer
+    from_table: Fact_Shipments
+    from_col: customer_id
+    to_table: Dim_Customer
+    to_col: customer_id
+    cardinality: many_to_one
+    cross_filter_direction: single
+  - name: shipments_product
+    from_table: Fact_Shipments
+    from_col: product_id
+    to_table: Dim_Product
+    to_col: product_id
+    cardinality: many_to_one
+    cross_filter_direction: single
+  - name: shipments_order
+    from_table: Fact_Shipments
+    from_col: order_id
+    to_table: Fact_Orders
+    to_col: order_id
+    cardinality: many_to_one
+    cross_filter_direction: single
+  - name: rep_territory
+    from_table: Dim_Rep
+    from_col: rep_id
+    to_table: Bridge_Rep_Territory
+    to_col: rep_id
+    cardinality: one_to_many
+    cross_filter_direction: both
+measures:
+  - name: total_order_revenue
+    base_table: Fact_Orders
+    expression: SUM(revenue)
+  - name: total_shipping_cost
+    base_table: Fact_Shipments
+    expression: SUM(shipping_cost)
+  - name: order_count
+    base_table: Fact_Orders
+    expression: COUNT(order_id)
+  - name: avg_shipping_ratio
+    base_table: Fact_Shipments
+    expression: AVG(shipping_cost)
+rls_rules:
+  - role: NA_Manager
+    table: Dim_Customer
+    filter_sql: "region = 'NA'"
+  - role: EMEA_Manager
+    table: Dim_Customer
+    filter_sql: "region = 'EMEA'"
+  - role: APAC_Rep
+    table: Dim_Rep
+    filter_sql: "region = 'APAC'"
+  - role: Finance_Audit
+    table: Dim_Customer
+    filter_sql: "1 = 1"
+  - role: Restricted_Contractor
+    table: Dim_Customer
+    filter_sql: "customer_id = 'CUST-0001'"
