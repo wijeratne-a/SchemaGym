@@ -8,14 +8,18 @@ A Meridian Commerce warehouse task. The analyst image starts with a damaged Duck
 - `scripts/sync_engine.py` copies it into the analyst image and the grading image and checks the bytes match.
 - `tasks/task-001-chasm-rls-backfill/` is the task (`schema_version = "1.4"`, separate grading image).
 
+The GitHub source for this suite is [SchemaGym](https://github.com/wijeratne-a/SchemaGym).
+
 ## Run the gates
 
 ```bash
-python3 -m pip install -r <(python3 -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']))")
+python3 -m pip install \
+  duckdb==1.2.1 pyyaml==6.0.2 sqlglot==26.12.1 pytest==8.3.5 \
+  numpy==2.2.3 pandas==2.2.3 pyarrow==19.0.1 'harbor==0.27.0'
 bash scripts/run_gates.sh
 ```
 
-Docker is required for the image gates. The script uses `docker` when the current user can talk to the daemon, and `sudo docker` otherwise.
+Docker Engine and Docker Compose v2 are required, and the current user must be able to talk to the daemon. GitHub Actions runs the same script on every push and pull request.
 
 The gates are:
 
@@ -24,4 +28,4 @@ The gates are:
 3. Grade the untouched analyst files (`0.0`) and the reference repair (`1.0`).
 4. Grade the staging-table loader in `tests_dev/alt_solution` (`1.0`).
 5. Grade six mutations of the reference handoff (each `0.0`).
-6. Run the Harbor CLI when it is installed.
+6. `harbor lint`, then Harbor `nop` (`0.0`) and `oracle` (`1.0`).

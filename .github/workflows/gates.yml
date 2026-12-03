@@ -1,0 +1,30 @@
+name: gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned packages and Harbor
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            duckdb==1.2.1 \
+            pyyaml==6.0.2 \
+            sqlglot==26.12.1 \
+            pytest==8.3.5 \
+            numpy==2.2.3 \
+            pandas==2.2.3 \
+            pyarrow==19.0.1 \
+            harbor==0.27.0
+      - name: Run the full gate
+        run: bash scripts/run_gates.sh

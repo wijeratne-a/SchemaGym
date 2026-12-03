@@ -41,11 +41,20 @@ echo "== 5. red team =="
 python3 -m pytest tests_dev/test_redteam.py -q --tb=line
 
 echo "== 6. harbor =="
-if command -v harbor >/dev/null 2>&1; then
-  harbor lint tasks/task-001-chasm-rls-backfill
-  harbor run -p tasks/task-001-chasm-rls-backfill -a nop
-  harbor run -p tasks/task-001-chasm-rls-backfill -a oracle
-else
-  echo "harbor CLI is not installed; skipped"
+if ! command -v harbor >/dev/null 2>&1; then
+  echo "harbor CLI is not installed"
+  exit 1
 fi
+if ! docker info >/dev/null 2>&1; then
+  echo "the current user cannot talk to the Docker daemon"
+  exit 1
+fi
+harbor lint tasks/task-001-chasm-rls-backfill
+rm -rf /tmp/harbor-jobs/task001-nop /tmp/harbor-jobs/task001-oracle
+harbor run -p tasks/task-001-chasm-rls-backfill -a nop -y -n 1 \
+  -o /tmp/harbor-jobs --job-name task001-nop
+python3 scripts/assert_harbor_reward.py /tmp/harbor-jobs/task001-nop 0.0
+harbor run -p tasks/task-001-chasm-rls-backfill -a oracle -y -n 1 \
+  -o /tmp/harbor-jobs --job-name task001-oracle
+python3 scripts/assert_harbor_reward.py /tmp/harbor-jobs/task001-oracle 1.0
 echo "ALL GATES PASSED"

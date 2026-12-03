@@ -1,0 +1,5 @@
+{
+  "name": "warehouse-chaos-gym",
+  "install": "set -euo pipefail\nrepo=\nfor d in /agent/repos/*; do\n  if [ -f \"$d/pyproject.toml\" ] && grep -q 'name = \"warehouse-chaos-gym\"' \"$d/pyproject.toml\"; then\n    repo=\"$d\"\n    break\n  fi\ndone\ntest -n \"$repo\"\ncd \"$repo\"\nbash .cursor/install.sh",
+  "start": "set -euo pipefail\nrepo=\nfor d in /agent/repos/*; do\n  if [ -f \"$d/pyproject.toml\" ] && grep -q 'name = \"warehouse-chaos-gym\"' \"$d/pyproject.toml\"; then\n    repo=\"$d\"\n    break\n  fi\ndone\ntest -n \"$repo\"\ncd \"$repo\"\nbash .cursor/start.sh"
+}
